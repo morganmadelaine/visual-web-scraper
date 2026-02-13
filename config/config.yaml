@@ -1,0 +1,133 @@
+# Visual Web Scraper Configuration
+
+# Browser settings
+browser:
+  type: "chrome"  # chrome, firefox, edge
+  headless: false  # Set to true for production
+  window_size: [1920, 1080]
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+  
+# Scraping targets
+targets:
+  test_example:
+    name: "Example Website Test"
+    url: "https://example.com"
+    enabled: true
+    selectors:
+      title: "h1"
+      content: "p"
+    screenshot_area:
+      x: 100
+      y: 100
+      width: 800
+      height: 600
+  
+  books_demo:
+    name: "Books Demo"
+    url: "http://books.toscrape.com/"
+    enabled: true
+    selectors:
+      title: "article.product_pod h3 a"
+      price: "p.price_color"
+      rating: "p.star-rating"
+
+  seloger_listings:
+    name: "SeLoger Listings"
+    url: "https://www.seloger.com/list.htm?projects=2&types=1&natures=1,2,4&places=[{%22inseeCodes%22:[75056]}]&enterprise=0&qsVersion=1.0"
+    enabled: false # Disabled - requires OCR or API
+    selectors:
+      # Sélection de toutes les cartes d'annonces
+      cards: "div[data-testid*='card'], article, .listing-card"
+      price: "span[class*='price']"
+      title: "h1, h2, [data-testid*='title']"
+
+  real_estate:
+    name: "SeLoger Paris"
+    url: "https://www.seloger.com/immobilier/achat/immo-paris/bien-appartement/"
+    enabled: false # Disabled - requires OCR or API
+    selectors:
+      # Note: SeLoger uses dynamic CSS classes (css-xxxxx)
+      # TODO: Implement OCR-based extraction
+      price: "span.css-19wvzv, span[aria-hidden='false']"  
+      title: "[data-testid='cdp-hardfacts-title']"
+      keyfacts: "[data-testid='cdp-hardfacts-keyfacts']"
+    screenshot_area:
+      x: 100
+      y: 200
+      width: 1200
+      height: 800
+    
+  stock_market:
+    name: "Stock Prices"
+    url: "https://finance.yahoo.com/quote/AAPL"
+    enabled: true
+    selectors:
+      price: "fin-streamer[data-symbol='AAPL']"
+      change: ".priceChange"
+      volume: ".volume"
+    screenshot_area:
+      x: 50
+      y: 150
+      width: 1000
+      height: 400
+
+# OCR settings
+ocr:
+  engine: "tesseract"  # tesseract or easyocr
+  languages: ["eng", "fra"]
+  confidence_threshold: 60
+  preprocessing:
+    grayscale: true
+    threshold: true
+    denoise: true
+    
+# Computer vision settings
+vision:
+  pixel_detection:
+    tolerance: 10  # Color match tolerance (0-255)
+    min_confidence: 0.8
+  template_matching:
+    method: "cv2.TM_CCOEFF_NORMED"
+    threshold: 0.7
+    
+# Automation settings
+automation:
+  click_delay: 0.5  # seconds between clicks
+  scroll_speed: 500  # pixels per scroll
+  wait_after_load: 2  # seconds to wait after page load
+  retry_attempts: 3
+  retry_delay: 1
+  
+# Data processing
+data:
+  output_format: "csv"  # csv, json, parquet
+  date_format: "%Y-%m-%d %H:%M:%S"
+  currency_detection: true
+  number_parsing:
+    decimal_separator: ","
+    thousands_separator: " "
+    
+# Storage
+storage:
+  local:
+    raw_path: "data/raw"
+    processed_path: "data/processed"
+  cloud:
+    enabled: false
+    provider: "s3"  # s3, gcs, azure
+    bucket: "your-bucket-name"
+    prefix: "visual-scraper/"
+    
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
+  file: "logs/scraper.log"
+  rotation: "10 MB"
+  retention: "7 days"
+  
+# Scheduling (for automated runs)
+schedule:
+  enabled: false
+  cron: "0 */6 * * *"  # Every 6 hours
+  timezone: "Europe/Paris"
